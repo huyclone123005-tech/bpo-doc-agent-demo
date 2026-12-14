@@ -1,26 +1,33 @@
-# BPO Document & Email AI Automation Pipeline
+# BPO Document & Invoice AI Automation Pipeline
 
-Hybrid deterministic + LLM-ready workflow automating BPO intake from **Emails (`.eml`/`.txt`), Scanned OCR forms, and Shared Folders** directly into **Excel/Google Sheets-ready CSV, SQLite CRM, and Daily Operations Reports**.
+Deterministic + confidence-gated Python ingestion pipeline for BPO back-office teams processing email invoices (`.eml`), OCR scans (`.txt`), and vendor statements — featuring **SHA-256 deduplication**, **automatic confidence routing (`AUTO_SYNCED` vs `NEEDS_REVIEW`)**, **SQLite WAL persistence**, and **CSV + Executive Markdown reporting**.
 
-## Included Capabilities (Verified with `pytest`)
-- **SHA-256 Deduplication:** Prevents duplicate invoices or tickets from corrupting spreadsheets/CRM records.
-- **Structured Extraction + Confidence Scoring:** Parses Invoice/Ticket IDs, Vendor/Client names, Contact Emails, Amounts, and Due Dates with explicit confidence thresholds.
-- **Human-in-the-Loop Exception Queue:** Clean records auto-sync (`AUTO_SYNCED`); incomplete or blurry scans automatically route to `NEEDS_REVIEW` with clear review reasons.
-- **Zero-Touch Outputs:** Generates `bpo_master_ledger.csv` (Excel/Google Sheets ready), `bpo_crm.db`, and `bpo_daily_report.md`.
+## Architecture
 
-## Run Tests
+```mermaid
+flowchart LR
+    Intake["Intake Folder (.eml / .txt / OCR)"] --> Hash["SHA-256 Deduplication Gate"]
+    Hash -->|Duplicate| Skip["Skip & Audit Log"]
+    Hash -->|Unique| Extract["Field Extractor (Vendor, Invoice #, Due Date, Amount)"]
+    Extract --> Gate{"Confidence >= 0.80?"}
+    Gate -->|Yes| Sync["AUTO_SYNCED -> SQLite + CSV Ledger"]
+    Gate -->|No| Queue["NEEDS_REVIEW Exception Queue"]
+    Sync --> Report["Executive Markdown Digest"]
+    Queue --> Report
+```
+
+## Quickstart & Automated Verification (7/7 `pytest` Verified)
+
 ```bash
-pip install pytest
+pip install -r requirements.txt
 pytest test_bpo_pipeline.py -v
 ```
+
 ---
 
 ## Commercial Starter Kit & Fast Custom Deployment (24h Turnaround)
 
-- **All-in-One Commercial Bundle ($25 USD, Agency License, 5/5 `pytest` PASSED):**  
-  Get all 4 production Python engines (`OpenAI <-> MCP Bridge`, `29-Op Gmail Automation MCP`, `AI Marketing Intelligence`, `BPO Document Agent`) with `.env.example`, unified test runner, and commercial usage rights:  
+- **Live Portfolio & Interactive Demo:** https://huyclone123005-tech.github.io/
+- **All-in-One Commercial Starter Kit ($25 USD, Agency License, 28/28 `pytest` PASSED):**  
   https://huyclone.gumroad.com/l/sixskt
-- **Need custom integration, OAuth 2.0 setup, or a $25–$75 quick-fix delivered in 24h?**  
-  - Freelancer: https://www.freelancer.com/u/hykalzik  
-  - Direct Contact / PayPal Business: `huyfa0952@gmail.com`  
-  - EVM Receive-Only (Base / Polygon / Arbitrum / ETH): `0x8C2c97795aaBbf63839d5C155b2C754db46D2ff6`
+- **Hire Dinh Huy:** Freelancer https://www.freelancer.com/u/hykalzik | Email/PayPal `huyfa0952@gmail.com` | EVM `0x8C2c97795aaBbf63839d5C155b2C754db46D2ff6`
